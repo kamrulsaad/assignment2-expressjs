@@ -10,6 +10,11 @@ const createEventSchema = z.object({
     price: z.number({ error: "Price must be a number" }).min(0, "Price must be 0 or greater"),
 });
 
+const updateEventSchema = createEventSchema
+    .partial()
+    .refine((data) => Object.keys(data).length > 0, "At least one field is required to update");
+
 export const eventValidation = {
     createEventSchema,
+    updateEventSchema,
 };

@@ -41,7 +41,7 @@ const getAllEventsFromDB = async (search?: string) => {
     return result;
 }
 
-const getSingleEventFromDB = async (id: string) => {
+const findEventById = async (id: string) => {
     const eventId = Number(id);
 
     if (!Number.isInteger(eventId) || eventId <= 0) {
@@ -59,7 +59,11 @@ const getSingleEventFromDB = async (id: string) => {
         throw new AppError(404, "Event not found");
     }
 
-    const { created_at, updated_at, ...event } = result.rows[0];
+    return result.rows[0];
+}
+
+const getSingleEventFromDB = async (id: string) => {
+    const { created_at, updated_at, ...event } = await findEventById(id);
 
     const organizer = await userService.getUserById(event.organizer_id);
 
@@ -75,8 +79,85 @@ const getSingleEventFromDB = async (id: string) => {
     };
 }
 
+const getSoldTickets = async (eventId: number) => {
+    const result = await pool.query(
+        `
+        SELECT COALESCE(SUM(tickets_booked), 0) AS sold FROM bookings
+        WHERE event_id=$1 AND status='confirmed'
+        `,
+        [eventId]
+    );
+
+    return Number(result.rows[0].sold);
+}
+
+const updateEventIntoDB = async (id: string, payload: Partial<IEvent>, userId: number) => {
+    const event = await findEventById(id);
+
+    if (event.organizer_id !== userId) {
+        throw new AppError(403, "You can only update your own events");
+    }
+
+    const fields: string[] = [];
+    const values: unknown[] = [];
+
+    Object.entries(payload).forEach(([key, value]) => {
+        values.push(value);
+        fields.push(`${key}=$${values.length}`);
+    });
+
+    if (payload.total_seats !== undefined) {
+        const sold = await getSoldTickets(event.id);
+        const availableSeats = payload.total_seats - sold;
+
+        if (availableSeats < 0) {
+            throw new AppError(400, `Total seats cannot be less than tickets already sold (${sold})`);
+        }
+
+        values.push(availableSeats);
+        fields.push(`available_seats=$${values.length}`);
+    }
+
+    values.push(event.id);
+
+    const result = await pool.query(
+        `
+        UPDATE events SET ${fields.join(", ")}, updated_at=NOW()
+        WHERE id=$${values.length} RETURNING *
+        `,
+        values
+    );
+
+    return result;
+}
+
+const deleteEventFromDB = async (id: string, userId: number) => {
+    const event = await findEventById(id);
+
+    if (event.organizer_id !== userId) {
+        throw new AppError(403, "You can only delete your own events");
+    }
+
+    const sold = await getSoldTickets(event.id);
+
+    if (sold > 0) {
+        throw new AppError(400, "Cannot delete an event that has confirmed bookings");
+    }
+
+    const result = await pool.query(
+        `
+        DELETE FROM events WHERE id=$1
+        `,
+        [event.id]
+    );
+
+    return result;
+}
+
 export const eventService = {
     createEventIntoDB,
     getAllEventsFromDB,
-    getSingleEventFromDB
+    getSingleEventFromDB,
+    updateEventIntoDB,
+    deleteEventFromDB
 }
