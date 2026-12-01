@@ -11,6 +11,18 @@ const getUserByEmail = async (email: string) => {
     return result;
 }
 
+const getUserById = async (id: number) => {
+    const result = await pool.query(
+        `
+        SELECT * FROM users WHERE id=$1
+        `,
+        [id]
+    );
+
+    return result;
+}
+
 export const userService = {
-    getUserByEmail
+    getUserByEmail,
+    getUserById
 }

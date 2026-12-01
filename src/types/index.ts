@@ -5,3 +5,10 @@ export type TReponse<T> = {
     data?: T;
     error?: any;
 };
+
+export type Role = "attendee" | "organizer";
+
+export const USER_ROLE = {
+    attendee: "attendee",
+    organizer: "organizer"
+} as const;

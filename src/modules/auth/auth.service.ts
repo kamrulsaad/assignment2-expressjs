@@ -49,7 +49,7 @@ const loginUserFromDB = async (payload: { email: string; password: string }) => 
     const token = jwt.sign(
         { id: user.id, role: user.role },
         config.jwt_secret,
-        { expiresIn: "7d" }
+        { expiresIn: config.jwt_expires_in }
     );
 
     return {
