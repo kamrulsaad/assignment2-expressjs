@@ -41,7 +41,7 @@ const getAllEventsFromDB = async (search?: string) => {
     return result;
 }
 
-const findEventById = async (id: string) => {
+const findEventById = async (id: string | number) => {
     const eventId = Number(id);
 
     if (!Number.isInteger(eventId) || eventId <= 0) {
@@ -155,6 +155,7 @@ const deleteEventFromDB = async (id: string, userId: number) => {
 }
 
 export const eventService = {
+    findEventById,
     createEventIntoDB,
     getAllEventsFromDB,
     getSingleEventFromDB,
