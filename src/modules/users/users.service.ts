@@ -1,4 +1,4 @@
-import { pool } from "../../db";
+import { pool } from "../../config/db";
 
 const getUserByEmail = async (email: string) => {
     const result = await pool.query(

@@ -6,17 +6,7 @@ import AppError from "../../utils/AppError";
 
 const registerUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { name, email, password, role } = req.body
-
-        if (!name || !email || !password) {
-            throw new AppError(400, "Name, email and password are required")
-        }
-
-        if (role && role !== "attendee" && role !== "organizer") {
-            throw new AppError(400, "Role must be either attendee or organizer")
-        }
-
-        const existingUser = await userService.getUserByEmail(email)
+        const existingUser = await userService.getUserByEmail(req.body.email)
 
         if (existingUser.rowCount) {
             throw new AppError(409, "Email already registered")

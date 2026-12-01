@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import type { IUser } from "../users/user.interface";
-import { pool } from "../../db";
+import { pool } from "../../config/db";
 
 const registerUserInDB = async (payload: IUser) => {
     const { name, email, password, role } = payload;
