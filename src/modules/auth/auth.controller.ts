@@ -1,17 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
 import { authService } from "./auth.service";
 import sendResponse from "../../utils/sendResponse";
-import { userService } from "../users/users.service";
-import AppError from "../../utils/AppError";
 
 const registerUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const existingUser = await userService.getUserByEmail(req.body.email)
-
-        if (existingUser.rowCount) {
-            throw new AppError(409, "Email already registered")
-        }
-
         const result = await authService.registerUserInDB(req.body)
 
         sendResponse(res, {
@@ -25,6 +17,22 @@ const registerUser = async (req: Request, res: Response, next: NextFunction) => 
     }
 }
 
+const loginUser = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const result = await authService.loginUserFromDB(req.body)
+
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Login successful",
+            data: result
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
 export const authController = {
-    registerUser
+    registerUser,
+    loginUser
 }
