@@ -8,7 +8,7 @@ const globalErrorHandler = (
 ) => {
     console.error(err.stack); 
 
-    res.status(500).json({
+    res.status(err.statusCode || 500).json({
         success: false,
         message: err.message || "Internal Server Error",
     });

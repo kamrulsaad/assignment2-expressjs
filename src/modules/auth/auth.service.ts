@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import type { IUser } from "./user.interface";
+import type { IUser } from "../users/user.interface";
 import { pool } from "../../db";
 
 const registerUserInDB = async (payload: IUser) => {
@@ -10,15 +10,15 @@ const registerUserInDB = async (payload: IUser) => {
     const result = await pool.query(
         `
         INSERT INTO users (name, email, password, role) VALUES
-        ($1, $2, $3, COALESCE($4)) RETURNING *
+        ($1, $2, $3, COALESCE($4, 'attendee')) RETURNING *
         `,
         [name, email, hashedPassword, role]
     );
 
-    
+    delete result.rows[0].password;
     return result;
 }
 
 export const authService = {
-    registerUserInDB
+    registerUserInDB,
 }
