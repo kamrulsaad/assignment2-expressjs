@@ -18,4 +18,9 @@ router.get("/",
     bookingController.getMyBookings
 )
 
+router.patch("/:id/cancel",
+    auth(),
+    bookingController.cancelBooking
+)
+
 export const bookingRoute = router;
