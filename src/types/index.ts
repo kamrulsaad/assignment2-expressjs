@@ -1,9 +1,8 @@
-export type TReponse<T> = {
+export type TResponse<T> = {
     statusCode: number;
     success: boolean;
     message: string;
     data?: T;
-    error?: any;
 };
 
 export type Role = "attendee" | "organizer";

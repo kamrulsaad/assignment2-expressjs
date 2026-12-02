@@ -1,7 +1,6 @@
 import { pool } from "../../config/db";
 import type { IEvent } from "./event.interface";
 import AppError from "../../utils/AppError";
-import { userService } from "../users/users.service";
 
 const createEventIntoDB = async (payload: IEvent, organizerId: number) => {
     const { title, description, category, date, location, total_seats, price } = payload;
@@ -63,16 +62,34 @@ const findEventById = async (id: string | number) => {
 }
 
 const getSingleEventFromDB = async (id: string) => {
-    const { created_at, updated_at, ...event } = await findEventById(id);
+    const eventId = Number(id);
 
-    const organizer = await userService.getUserById(event.organizer_id);
+    if (!Number.isInteger(eventId) || eventId <= 0) {
+        throw new AppError(400, "Invalid event id");
+    }
+
+    const result = await pool.query(
+        `
+        SELECT events.*, users.name AS organizer_name, users.email AS organizer_email
+        FROM events
+        JOIN users ON users.id = events.organizer_id
+        WHERE events.id=$1
+        `,
+        [eventId]
+    );
+
+    if (result.rowCount === 0) {
+        throw new AppError(404, "Event not found");
+    }
+
+    const { organizer_name, organizer_email, created_at, updated_at, ...event } = result.rows[0];
 
     return {
         ...event,
         organizer: {
-            id: organizer.rows[0].id,
-            name: organizer.rows[0].name,
-            email: organizer.rows[0].email
+            id: event.organizer_id,
+            name: organizer_name,
+            email: organizer_email
         },
         created_at,
         updated_at

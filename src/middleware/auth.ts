@@ -19,7 +19,7 @@ const auth = (...roles: Role[]) => {
             let decoded: JwtPayload;
 
             try {
-                decoded = jwt.verify(token as string, config.jwt_secret) as JwtPayload;
+                decoded = jwt.verify(token, config.jwt_secret) as JwtPayload;
             } catch (error) {
                 throw new AppError(401, "Unauthorized access");
             }

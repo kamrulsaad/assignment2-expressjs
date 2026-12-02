@@ -81,7 +81,10 @@ const cancelBookingIntoDB = async (id: string, userId: number) => {
 
     const bookingResult = await pool.query(
         `
-        SELECT * FROM bookings WHERE id=$1
+        SELECT bookings.*, events.date AS event_date
+        FROM bookings
+        JOIN events ON events.id = bookings.event_id
+        WHERE bookings.id=$1
         `,
         [bookingId]
     );
@@ -100,9 +103,7 @@ const cancelBookingIntoDB = async (id: string, userId: number) => {
         throw new AppError(409, "Booking is already cancelled");
     }
 
-    const event = await eventService.findEventById(booking.event_id);
-
-    if (new Date(event.date) < new Date()) {
+    if (new Date(booking.event_date) < new Date()) {
         throw new AppError(400, "Cannot cancel a booking after the event has started");
     }
 
@@ -123,7 +124,7 @@ const cancelBookingIntoDB = async (id: string, userId: number) => {
         UPDATE events SET available_seats = available_seats + $1, updated_at=NOW()
         WHERE id=$2
         `,
-        [booking.tickets_booked, event.id]
+        [booking.tickets_booked, booking.event_id]
     );
 
     return result;
