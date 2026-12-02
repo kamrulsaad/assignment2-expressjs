@@ -28,5 +28,8 @@
     "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "zod": "^4.6.7"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.69.3"
   }
 }
